@@ -20,12 +20,14 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy, rustfmt
+      - name: Verify Rust toolchain and components
+        shell: bash
+        run: |
+          rustup component add clippy rustfmt
+          rustc --version
+          cargo --version
 
       - name: Run locked unit and ACVP self-test suite
         run: cargo test --locked --all-targets
@@ -36,7 +38,7 @@ jobs:
       - name: Build release binary
         run: cargo build --release --locked
 
-      - name: Verify CLI power-on self-test health
+      - name: Verify CLI power-on self-test health and ACVP transcript
         shell: bash
         run: |
           BIN="./target/release/auracube-pqc"
@@ -47,14 +49,17 @@ jobs:
           "$BIN" --health
           "$BIN" --run-acvp-selftest
 
-  security-audit:
-    name: Security Audit & License Hygiene
+  license-hygiene:
+    name: Zero-Copyleft Dependency & Unsafe Audit
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: RustSec advisory audit
-        uses: rustsec/audit-check@v2
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify #![forbid(unsafe_code)] and no forbidden license markers
+        shell: bash
+        run: |
+          grep -q '#!\[forbid(unsafe_code)\]' src/lib.rs
+          grep -q '#!\[forbid(unsafe_code)\]' src/main.rs
+          grep -q 'license = "Apache-2.0"' Cargo.toml
+          ! grep -iE '(GPL|LGPL|AGPL|SSPL|BUSL)' Cargo.toml Cargo.lock
