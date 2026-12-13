@@ -557,7 +557,7 @@ fn run_all_power_on_casts() -> Result<Vec<CastVectorResult>, String> {
         let okm1 = hkdf_sha384(&salt, ikm, info, 32)?;
         let okm2 = hkdf_sha384(&salt, ikm, info, 32)?;
         let okm_diff = hkdf_sha384(&salt, ikm, b"auracube-v5-cast-diff", 32)?;
-        if !ct_eq(&*okm1, &*okm2) || ct_eq(&*okm1, &*okm_diff) || okm1.iter().all(|&b| b == 0) {
+        if !ct_eq(&okm1, &okm2) || ct_eq(&okm1, &okm_diff) || okm1.iter().all(|&b| b == 0) {
             return Err("CAST HKDF-SHA384 determinism/domain separation failed".to_string());
         }
         results.push(CastVectorResult {
@@ -565,7 +565,7 @@ fn run_all_power_on_casts() -> Result<Vec<CastVectorResult>, String> {
             standard: "RFC 5869 / NIST SP 800-56C".to_string(),
             test_type: "Deterministic-KAT".to_string(),
             status: "PASS".to_string(),
-            vector_digest_sha256: sha256_hex(&*okm1),
+            vector_digest_sha256: sha256_hex(&okm1),
         });
     }
 
@@ -789,7 +789,7 @@ pub fn run_acvp_selftest_transcript_json() -> Result<String, String> {
     let iv = hex::decode(&sealed.iv_hex).map_err(|e| format!("hex decode: {e}"))?;
     let ciphertext = hex::decode(&sealed.ciphertext_hex).map_err(|e| format!("hex decode: {e}"))?;
     let opened = hybrid_open(&x_sk, &ml_sk, &epk, &ct, &iv, &ciphertext, trial_aad)?;
-    if !ct_eq(&*opened, trial_pt) {
+    if !ct_eq(&opened, trial_pt) {
         return Err("ACVP hybrid KEM seal/open trial mismatch".to_string());
     }
 
@@ -824,7 +824,7 @@ pub fn run_acvp_selftest_transcript_json() -> Result<String, String> {
             "archive_anchor": PQC_ARCHIVE_ALG_ID,
         },
         "cast_vectors": casts,
-        "hybrid_kem_roundtrip_sha384": sha384_hex(&*opened),
+        "hybrid_kem_roundtrip_sha384": sha384_hex(&opened),
     });
 
     let canonical_payload = serde_json::to_vec(&transcript_body)

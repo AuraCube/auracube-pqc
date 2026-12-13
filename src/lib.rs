@@ -286,13 +286,13 @@ pub fn hybrid_kem_keygen_from_seed(seed: &[u8; 32]) -> Result<HybridKemKeypair, 
         release_version: PQC_RELEASE_VERSION.to_string(),
         nist_standard: "FIPS 203".to_string(),
         x25519_pk_b64: BASE64_STANDARD.encode(x_pk_bytes),
-        x25519_sk_b64: BASE64_STANDARD.encode(&*x_sk_bytes),
+        x25519_sk_b64: BASE64_STANDARD.encode(x_sk_bytes.as_slice()),
         x25519_pk_hex: hex::encode(x_pk_bytes),
-        x25519_sk_hex: hex::encode(&*x_sk_bytes),
+        x25519_sk_hex: hex::encode(x_sk_bytes.as_slice()),
         ml_kem_768_pk_b64: BASE64_STANDARD.encode(ek_bytes),
-        ml_kem_768_sk_b64: BASE64_STANDARD.encode(&*dk_bytes),
+        ml_kem_768_sk_b64: BASE64_STANDARD.encode(dk_bytes.as_slice()),
         ml_kem_768_pk_hex: hex::encode(ek_bytes),
-        ml_kem_768_sk_hex: hex::encode(&*dk_bytes),
+        ml_kem_768_sk_hex: hex::encode(dk_bytes.as_slice()),
         fingerprint: fingerprint_short(&fp_input),
     })
 }
@@ -324,13 +324,13 @@ pub fn hybrid_kem_keygen() -> Result<HybridKemKeypair, String> {
         release_version: PQC_RELEASE_VERSION.to_string(),
         nist_standard: "FIPS 203".to_string(),
         x25519_pk_b64: BASE64_STANDARD.encode(x_pk_bytes),
-        x25519_sk_b64: BASE64_STANDARD.encode(&*x_sk_bytes),
+        x25519_sk_b64: BASE64_STANDARD.encode(x_sk_bytes.as_slice()),
         x25519_pk_hex: hex::encode(x_pk_bytes),
-        x25519_sk_hex: hex::encode(&*x_sk_bytes),
+        x25519_sk_hex: hex::encode(x_sk_bytes.as_slice()),
         ml_kem_768_pk_b64: BASE64_STANDARD.encode(ek_bytes),
-        ml_kem_768_sk_b64: BASE64_STANDARD.encode(&*dk_bytes),
+        ml_kem_768_sk_b64: BASE64_STANDARD.encode(dk_bytes.as_slice()),
         ml_kem_768_pk_hex: hex::encode(ek_bytes),
-        ml_kem_768_sk_hex: hex::encode(&*dk_bytes),
+        ml_kem_768_sk_hex: hex::encode(dk_bytes.as_slice()),
         fingerprint: fingerprint_short(&fp_input),
     })
 }
@@ -620,13 +620,13 @@ pub fn hybrid_sign_keygen() -> Result<HybridSignKeypair, String> {
         release_version: PQC_RELEASE_VERSION.to_string(),
         nist_standard: "FIPS 204".to_string(),
         ed25519_pk_b64: BASE64_STANDARD.encode(ed_pk_bytes),
-        ed25519_sk_b64: BASE64_STANDARD.encode(&*ed_sk_bytes),
+        ed25519_sk_b64: BASE64_STANDARD.encode(ed_sk_bytes.as_slice()),
         ed25519_pk_hex: hex::encode(ed_pk_bytes),
-        ed25519_sk_hex: hex::encode(&*ed_sk_bytes),
+        ed25519_sk_hex: hex::encode(ed_sk_bytes.as_slice()),
         ml_dsa_65_pk_b64: BASE64_STANDARD.encode(ml_pk_bytes),
-        ml_dsa_65_sk_b64: BASE64_STANDARD.encode(&*ml_sk_bytes),
+        ml_dsa_65_sk_b64: BASE64_STANDARD.encode(ml_sk_bytes.as_slice()),
         ml_dsa_65_pk_hex: hex::encode(ml_pk_bytes),
-        ml_dsa_65_sk_hex: hex::encode(&*ml_sk_bytes),
+        ml_dsa_65_sk_hex: hex::encode(ml_sk_bytes.as_slice()),
         ed25519_fingerprint: fingerprint_short(&ed_pk_bytes),
         ml_dsa_65_fingerprint: fingerprint_short(&ml_pk_bytes),
     })
@@ -652,13 +652,13 @@ pub fn hybrid_sign_keygen_from_seed(
         release_version: PQC_RELEASE_VERSION.to_string(),
         nist_standard: "FIPS 204".to_string(),
         ed25519_pk_b64: BASE64_STANDARD.encode(ed_pk_bytes),
-        ed25519_sk_b64: BASE64_STANDARD.encode(&*ed_sk_bytes),
+        ed25519_sk_b64: BASE64_STANDARD.encode(ed_sk_bytes.as_slice()),
         ed25519_pk_hex: hex::encode(ed_pk_bytes),
-        ed25519_sk_hex: hex::encode(&*ed_sk_bytes),
+        ed25519_sk_hex: hex::encode(ed_sk_bytes.as_slice()),
         ml_dsa_65_pk_b64: BASE64_STANDARD.encode(ml_pk_bytes),
-        ml_dsa_65_sk_b64: BASE64_STANDARD.encode(&*ml_sk_bytes),
+        ml_dsa_65_sk_b64: BASE64_STANDARD.encode(ml_sk_bytes.as_slice()),
         ml_dsa_65_pk_hex: hex::encode(ml_pk_bytes),
-        ml_dsa_65_sk_hex: hex::encode(&*ml_sk_bytes),
+        ml_dsa_65_sk_hex: hex::encode(ml_sk_bytes.as_slice()),
         ed25519_fingerprint: fingerprint_short(&ed_pk_bytes),
         ml_dsa_65_fingerprint: fingerprint_short(&ml_pk_bytes),
     })
@@ -818,9 +818,9 @@ pub fn slh_dsa_128s_keygen() -> Result<SlhDsa128sKeypair, String> {
         release_version: PQC_RELEASE_VERSION.to_string(),
         nist_standard: "FIPS 205".to_string(),
         public_key_hex: hex::encode(pk_bytes),
-        secret_key_hex: hex::encode(&*sk_bytes),
+        secret_key_hex: hex::encode(sk_bytes.as_slice()),
         public_key_b64: BASE64_STANDARD.encode(pk_bytes),
-        secret_key_b64: BASE64_STANDARD.encode(&*sk_bytes),
+        secret_key_b64: BASE64_STANDARD.encode(sk_bytes.as_slice()),
         fingerprint: fingerprint_short(&pk_bytes),
     })
 }
@@ -861,9 +861,9 @@ pub fn slh_dsa_128s_keygen_from_seed(seed_bytes: &[u8]) -> Result<SlhDsa128sKeyp
         release_version: PQC_RELEASE_VERSION.to_string(),
         nist_standard: "FIPS 205".to_string(),
         public_key_hex: hex::encode(pk_bytes),
-        secret_key_hex: hex::encode(&*sk_bytes),
+        secret_key_hex: hex::encode(sk_bytes.as_slice()),
         public_key_b64: BASE64_STANDARD.encode(pk_bytes),
-        secret_key_b64: BASE64_STANDARD.encode(&*sk_bytes),
+        secret_key_b64: BASE64_STANDARD.encode(sk_bytes.as_slice()),
         fingerprint: fingerprint_short(&pk_bytes),
     })
 }
@@ -1306,7 +1306,7 @@ pub fn execute_v5_pqc_cli(subcommand: &str, stdin_json: &str) -> Result<String, 
                 );
                 let mut h = Sha256::new();
                 h.update(b"auracube-pqc-v5-ed25519-seed:");
-                h.update(&*ml_seed);
+                h.update(ml_seed.as_slice());
                 let ed_seed: Zeroizing<[u8; 32]> = Zeroizing::new(h.finalize().into());
                 hybrid_sign_keygen_from_seed(&ed_seed, &ml_seed)?
             } else {
