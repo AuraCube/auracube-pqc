@@ -1,5 +1,9 @@
 # auracube-pqc
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18100/badge)](https://www.bestpractices.dev/projects/18100)
+[![CI](https://github.com/AuraCube/auracube-pqc/actions/workflows/ci.yml/badge.svg)](https://github.com/AuraCube/auracube-pqc/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+
 Pure-Rust Post-Quantum Cryptography hybrid envelope, dual-signature, and archival verification library and CLI developed by **AuraCube Information Technology Services L.L.C.** (Dubai, United Arab Emirates).
 
 `auracube-pqc` implements standardized NIST post-quantum algorithms with `#![forbid(unsafe_code)]`, `ZeroizeOnDrop` memory hygiene, power-on Cryptographic Algorithm Self-Tests (CAST), Pairwise Consistency Tests (PCT), fail-closed classical downgrade rejection, and byte-for-byte wire compatibility with AuraCube's TypeScript `@noble/post-quantum` Web Worker pool.
