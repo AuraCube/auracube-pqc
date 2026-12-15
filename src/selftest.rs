@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
 //! Mandatory Power-On CAST (Cryptographic Algorithm Self-Test) & PCT (Pairwise Consistency Test)
-//! for `auracube-pqc` v5.0.0 (NIST FIPS 140-3 IG 10.3.A / FIPS 203 / 204 / 205).
+//! for `auracube-pqc` v5.8.0 (Version 5.8) (NIST FIPS 140-3 IG 10.3.A / FIPS 203 / 204 / 205).
 //!
 //! - Executes deterministic Known-Answer / Round-Trip CASTs across ALL 8 core primitives before
 //!   serving ANY cryptographic call:
@@ -10,7 +10,7 @@
 //! - Latches into a fail-closed hard-error state on any failure and zeroizes all temporary secrets.
 //! - Enforces immediate Pairwise Consistency Tests (PCT) on every `HYBRID_KEYGEN` (KEM + Sign).
 //! - Emits `--health` telemetry and dual-signed (`Ed25519+ML-DSA-65` + `SLH-DSA-SHA2-128s`)
-//!   ACVP self-test conformance transcripts (`acvp-pqc-selftest-v5.0.0.json`).
+//!   ACVP self-test conformance transcripts (`acvp-pqc-selftest-v5.8.0.json`).
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::OnceLock;
@@ -37,7 +37,8 @@ use crate::{
     hybrid_verify_v5, sha256_hex, sha384_hex, slh_dsa_128s_keygen_from_seed, slh_dsa_128s_sign,
     slh_dsa_128s_verify, CRATE_VERSION, ED25519_PK_LEN, ED25519_SK_LEN, MLDSA65_PK_LEN,
     MLDSA65_SK_LEN, MLKEM768_PK_LEN, MLKEM768_SK_LEN, PQC_ALG_ID, PQC_ARCHIVE_ALG_ID,
-    PQC_RELEASE_VERSION, PQC_SCHEMA_VERSION_V5, PQC_SIG_ID, X25519_PK_LEN, X25519_SK_LEN,
+    PQC_BUILD_PROVENANCE_STAMP, PQC_RELEASE_LABEL, PQC_RELEASE_VERSION, PQC_SCHEMA_VERSION_V5,
+    PQC_SIG_ID, X25519_PK_LEN, X25519_SK_LEN,
 };
 
 pub const CRYPTO_MODULE_LABEL: &str = "AWS-LC FIPS 3.1.0 (NIST CMVP #5298 / #5314)";
@@ -71,6 +72,8 @@ pub struct HealthReport {
     pub version: String,
     pub crate_version: String,
     pub release_version: String,
+    pub release_label: String,
+    pub build_provenance: String,
     pub crypto_module: String,
     pub fips_mode_active: bool,
     pub aws_lc_backend_active: bool,
@@ -751,6 +754,8 @@ pub fn health_report() -> Result<HealthReport, String> {
         version: PQC_RELEASE_VERSION.to_string(),
         crate_version: CRATE_VERSION.to_string(),
         release_version: PQC_RELEASE_VERSION.to_string(),
+        release_label: PQC_RELEASE_LABEL.to_string(),
+        build_provenance: PQC_BUILD_PROVENANCE_STAMP.to_string(),
         crypto_module: CRYPTO_MODULE_LABEL.to_string(),
         fips_mode_active: fips_mode_active(),
         aws_lc_backend_active: aws_lc_backend_active(),
@@ -807,11 +812,13 @@ pub fn run_acvp_selftest_transcript_json() -> Result<String, String> {
     let slh_sk = Zeroizing::new(hex::decode(&slh_kp.secret_key_hex).map_err(|e| format!("hex decode: {e}"))?);
 
     let transcript_body = serde_json::json!({
-        "artifact": "acvp-pqc-selftest-v5.0.0",
+        "artifact": "acvp-pqc-selftest-v5.8.0",
         "version": PQC_RELEASE_VERSION,
         "schema_version": PQC_SCHEMA_VERSION_V5,
         "release_version": PQC_RELEASE_VERSION,
+        "release_label": PQC_RELEASE_LABEL,
         "crate_version": CRATE_VERSION,
+        "build_provenance": PQC_BUILD_PROVENANCE_STAMP,
         "crypto_module": CRYPTO_MODULE_LABEL,
         "fips_mode_active": fips_mode_active(),
         "aws_lc_backend_active": aws_lc_backend_active(),

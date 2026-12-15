@@ -8,15 +8,16 @@ use std::process::ExitCode;
 
 use auracube_pqc::{
     execute_v5_pqc_cli, format_cli_error_json, BINARY_COPYRIGHT, CRATE_VERSION, PQC_ALG_ID,
-    PQC_ARCHIVE_ALG_ID, PQC_SIG_ID,
+    PQC_ARCHIVE_ALG_ID, PQC_BUILD_PROVENANCE_STAMP, PQC_RELEASE_LABEL, PQC_SIG_ID,
 };
 
 fn print_usage() {
     println!(
         "\
-{CRATE_VERSION} - Mandatory NIST FIPS 203/204/205 Pure-Rust Post-Quantum Cryptography CLI
+{CRATE_VERSION} ({PQC_RELEASE_LABEL}) - Mandatory NIST FIPS 203/204/205 Pure-Rust Post-Quantum Cryptography CLI
 {BINARY_COPYRIGHT}
 Algorithms: {PQC_ALG_ID} | {PQC_SIG_ID} | {PQC_ARCHIVE_ALG_ID}
+Build Provenance: {PQC_BUILD_PROVENANCE_STAMP}
 
 USAGE:
   auracube-pqc <keygen-kem | hybrid-seal | hybrid-open | keygen-sign | hybrid-sign | hybrid-verify | keygen-slh | sign-slh | verify-slh>

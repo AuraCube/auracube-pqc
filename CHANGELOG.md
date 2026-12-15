@@ -4,6 +4,13 @@ All notable changes to `auracube-pqc` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project strictly adheres to [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [5.8.0] - 2026-12-15
+
+### Changed
+- Cut over crate release metadata, CLI banners (`--version`, `--help`, `--health`, `--run-acvp-selftest`), and downgrade-rejection diagnostics to **AuraCube Suite Version 5.8 (`5.8.0`)**.
+- Added `PQC_RELEASE_LABEL` (`"Version 5.8"`) and `PQC_BUILD_PROVENANCE_STAMP` (`"NIST FIPS 204 ML-DSA-65 | AuraCube Suite Version 5.8 (5.8.0)"`) to health telemetry and ACVP conformance transcripts (`acvp-pqc-selftest-v5.8.0`).
+- Preserved 100% byte-for-byte v5 cryptographic wire interoperability (`schema_version = "5.0"`), `#![forbid(unsafe_code)]`, and strictly permissive zero-copyleft dependencies.
+
 ## [5.5.0] - 2026-12-13
 
 ### Added

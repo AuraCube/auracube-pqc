@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-//! Pure-Rust AuraCube Suite v5.0.0 Post-Quantum Cryptography Core (`auracube-pqc`).
+//! Pure-Rust AuraCube Suite v5.8.0 (Version 5.8) Post-Quantum Cryptography Core (`auracube-pqc`).
 //!
 //! Enforces 100% byte-for-byte wire interoperability with the TypeScript Web Worker
 //! (`@noble/post-quantum` + WebCrypto `HKDF-SHA384` + `AES-256-GCM`):
@@ -40,8 +40,11 @@ use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 pub mod selftest;
 
 pub const CRATE_VERSION: &str = concat!("auracube-pqc/", env!("CARGO_PKG_VERSION"));
-pub const PQC_RELEASE_VERSION: &str = "5.5.0";
+pub const PQC_RELEASE_VERSION: &str = "5.8.0";
+pub const PQC_RELEASE_LABEL: &str = "Version 5.8";
 pub const PQC_SCHEMA_VERSION_V5: &str = "5.0";
+pub const PQC_BUILD_PROVENANCE_STAMP: &str =
+    "NIST FIPS 204 ML-DSA-65 | AuraCube Suite Version 5.8 (5.8.0)";
 pub const BINARY_COPYRIGHT: &str =
     "Copyright (c) 2026 AuraCube Information Technology Services L.L.C. Licensed under the Apache License, Version 2.0.";
 
@@ -1160,14 +1163,14 @@ fn reject_classical_downgrade(alg: Option<&str>, expected_alg: &str) -> Result<(
         let trimmed = a.trim();
         if trimmed.is_empty() || !trimmed.eq_ignore_ascii_case(expected_alg) {
             return Err(format!(
-                "{ERROR_PQC_DOWNGRADE_REJECTED}: algorithm '{a}' is forbidden in v5.5.0 (expected '{expected_alg}')"
+                "{ERROR_PQC_DOWNGRADE_REJECTED}: algorithm '{a}' is forbidden in v5.8.0 (expected '{expected_alg}')"
             ));
         }
     }
     Ok(())
 }
 
-/// Dispatch v5.0.0 CLI subcommands:
+/// Dispatch v5.8.0 (Version 5.8) CLI subcommands:
 /// `keygen-kem | hybrid-seal | hybrid-open | keygen-sign | hybrid-sign | hybrid-verify | keygen-slh | sign-slh | verify-slh`.
 pub fn execute_v5_pqc_cli(subcommand: &str, stdin_json: &str) -> Result<String, String> {
     selftest::ensure_power_on_selftest()?;
@@ -2151,6 +2154,9 @@ mod tests {
         let _ = std::fs::remove_file(&sock_path);
         let server_path = sock_path.clone();
 
+        // Ensure one-time Power-On CAST (incl. debug SLH-DSA) finishes before starting bind timer
+        selftest::ensure_power_on_selftest().expect("Power-On CAST must pass before Unix IPC bind");
+
         // Expect 4 requests across one persistent connection + one oversized rejection
         let server_handle = thread::spawn(move || {
             unix_ipc::serve_unix_socket_with_limit(&server_path, Some(4))
@@ -2248,6 +2254,9 @@ mod tests {
         let sock_path = sock_dir.join("pqc.sock");
         let server_path = sock_path.clone();
 
+        // Ensure one-time Power-On CAST finishes before starting bind timer
+        selftest::ensure_power_on_selftest().expect("Power-On CAST must pass before Unix IPC bind");
+
         let _server = thread::spawn(move || {
             let _ = unix_ipc::serve_unix_socket(&server_path);
         });
@@ -2317,6 +2326,14 @@ mod tests {
         let health_str = selftest::health_report_json().expect("health report JSON");
         let health: serde_json::Value = serde_json::from_str(&health_str).unwrap();
         assert_eq!(health["status"], serde_json::json!("ok"));
+        assert_eq!(health["version"], serde_json::json!("5.8.0"));
+        assert_eq!(health["crate_version"], serde_json::json!("auracube-pqc/5.8.0"));
+        assert_eq!(health["release_version"], serde_json::json!("5.8.0"));
+        assert_eq!(health["release_label"], serde_json::json!("Version 5.8"));
+        assert_eq!(
+            health["build_provenance"],
+            serde_json::json!(PQC_BUILD_PROVENANCE_STAMP)
+        );
         assert_eq!(health["power_on_selftest"], serde_json::json!("PASS"));
         assert_eq!(health["pct_enforced"], serde_json::json!(true));
         assert_eq!(health["cast_count"], serde_json::json!(8));
@@ -2367,6 +2384,15 @@ mod tests {
     fn acvp_selftest_transcript_is_dual_signed_and_verifies_independently() {
         let json_str = selftest::run_acvp_selftest_transcript_json().expect("ACVP transcript");
         let doc: serde_json::Value = serde_json::from_str(&json_str).unwrap();
+        assert_eq!(doc["transcript"]["artifact"], serde_json::json!("acvp-pqc-selftest-v5.8.0"));
+        assert_eq!(doc["transcript"]["version"], serde_json::json!("5.8.0"));
+        assert_eq!(doc["transcript"]["release_version"], serde_json::json!("5.8.0"));
+        assert_eq!(doc["transcript"]["release_label"], serde_json::json!("Version 5.8"));
+        assert_eq!(doc["transcript"]["crate_version"], serde_json::json!("auracube-pqc/5.8.0"));
+        assert_eq!(
+            doc["transcript"]["build_provenance"],
+            serde_json::json!(PQC_BUILD_PROVENANCE_STAMP)
+        );
         assert_eq!(doc["transcript"]["power_on_selftest"], serde_json::json!("PASS"));
         assert_eq!(doc["transcript"]["pct_status"], serde_json::json!("PASS"));
         assert_eq!(doc["transcript"]["cast_vectors"].as_array().unwrap().len(), 8);

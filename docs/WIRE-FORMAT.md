@@ -1,4 +1,4 @@
-# `auracube-pqc` Canonical Wire Format Specification (`v5.5.0`)
+# `auracube-pqc` Canonical Wire Format Specification (`v5.8.0` / Version 5.8)
 
 This document specifies the exact byte layouts, domain-separation labels, key derivation inputs, and fail-closed verification rules enforced identically by `auracube-pqc` (Rust) and AuraCube's TypeScript `@noble/post-quantum` Web Worker pool.
 

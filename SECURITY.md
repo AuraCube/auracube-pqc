@@ -4,8 +4,8 @@
 
 | Version | Supported |
 | :--- | :--- |
-| `5.5.x` | Yes |
-| `< 5.5.0` | No — upgrade to `5.5.x` |
+| `5.8.x` | Yes |
+| `< 5.8.0` | No — upgrade to `5.8.x` |
 
 ## Reporting a Vulnerability
 
